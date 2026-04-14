@@ -10,7 +10,6 @@ class BiGRUClassifier(nn.Module):
         
         self.embedding = nn.Embedding(num_embeddings=vocab_size, embedding_dim=embed_dim, padding_idx=0)
         
-        # Bi-Directional GRU
         self.gru = nn.GRU(
             input_size=embed_dim,
             hidden_size=hidden_dim,
@@ -21,7 +20,7 @@ class BiGRUClassifier(nn.Module):
         
         self.dropout = nn.Dropout(dropout_rate)
         
-        # Linear layer mapping to num_classes
+        # linear layer mapping to num_classes
         self.fc = nn.Linear(hidden_dim * 2, num_classes)
 
     def forward(self, x: torch.Tensor) -> torch.Tensor:

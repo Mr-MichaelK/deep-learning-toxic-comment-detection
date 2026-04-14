@@ -1,8 +1,6 @@
-import os
 import pickle
 from collections import Counter
 from typing import List, Dict
-import torch
 from tqdm import tqdm
 
 class GRUTokenizer:
@@ -23,7 +21,7 @@ class GRUTokenizer:
             tokens = self._tokenize(text)
             counter.update(tokens)
 
-        # Get the most common words
+        # get the most common words
         most_common = counter.most_common(self.max_vocab_size - 2)
         for word, _ in most_common:
             if word not in self.word2idx:
@@ -34,7 +32,7 @@ class GRUTokenizer:
         print(f"Vocabulary built. Final size: {self.vocab_size}")
 
     def _tokenize(self, text: str) -> List[str]:
-        # Simple word-level tokenization: lowercase and split by whitespace
+        # tokenize by lowercase and whitespace split
         return str(text).lower().split()
 
     def encode(self, text: str) -> List[int]:
@@ -62,7 +60,6 @@ class GRUTokenizer:
             self.vocab_size = len(self.word2idx)
 
 if __name__ == "__main__":
-    # Test script
     tokenizer = GRUTokenizer(max_vocab_size=20000, max_length=128)
     sample_texts = ["I love this project!", "This is a toxic comment", "Hello world from PyTorch"]
     tokenizer.build_vocab(sample_texts)

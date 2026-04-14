@@ -1,5 +1,4 @@
 from transformers import BertTokenizerFast
-import torch
 
 class BERTPrep:
     def __init__(self, model_name: str = 'bert-base-uncased', max_length: int = 128):
@@ -21,7 +20,6 @@ class BERTPrep:
         return encodings
 
 if __name__ == "__main__":
-    # Test script
     prep = BERTPrep(max_length=128)
     sample = ["This is a test comment for BERT."]
     encoded = prep.encode(sample)

@@ -13,11 +13,10 @@ def train_epoch(model: nn.Module, dataloader: DataLoader, criterion: nn.Module, 
     total_loss = 0.0
     metrics = ToxicityMetrics(num_classes=6, device=device)
     
-    # Use tqdm for a clear progress bar
     progress_bar = tqdm(dataloader, desc="Training")
     
     for batch in progress_bar:
-        # Move data to the optimal device
+        # move data to the optimal device
         if "input_ids" in batch:
             # BERT inputs
             inputs = {"input_ids": batch["input_ids"].to(device), "attention_mask": batch["attention_mask"].to(device)}
@@ -34,7 +33,6 @@ def train_epoch(model: nn.Module, dataloader: DataLoader, criterion: nn.Module, 
         optimizer.zero_grad()
         loss.backward()
         
-        # Gradient clipping per Deep Learning skills guidelines
         torch.nn.utils.clip_grad_norm_(model.parameters(), max_norm=1.0)
         
         optimizer.step()
@@ -88,9 +86,7 @@ def run_training(model: nn.Module, train_loader: DataLoader, val_loader: DataLoa
     device = get_optimal_device()
     model = model.to(device)
     criterion = criterion.to(device)
-    
-    # We could implement learning rate scheduling here later if needed
-    
+        
     for epoch in range(epochs):
         print(f"\n--- Epoch {epoch+1}/{epochs} ---")
         

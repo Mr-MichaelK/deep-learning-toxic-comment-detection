@@ -37,10 +37,10 @@ def main():
 
     print(f"--- Starting Pipeline for {args.model.upper()} ---")
     
-    # 1. Load Data (This will download it if it's not cached locally)
+    # 1. Load Data
     train_ds, val_ds, test_ds = get_toxic_dataset()
     
-    # Calculate pos_weights for our WeightedBCEWithLogitsLoss based on the training split
+    # Calculate pos_weights for WeightedBCEWithLogitsLoss based on the training split
     pos_weights = calculate_class_weights(train_ds)
     criterion = get_loss_criterion(pos_weights)
     
@@ -49,11 +49,9 @@ def main():
         print("Preparing GRU Vocabulary...")
         tokenizer = GRUTokenizer(max_vocab_size=20000, max_length=128)
         
-        # Build vocabulary strictly on training data
         train_texts = train_ds['comment_text']
         tokenizer.build_vocab(train_texts)
         
-        # Mapping function for GRU
         def tokenize_gru(example):
             return {"input_ids": tokenizer.encode(example['comment_text'])}
             
@@ -64,16 +62,15 @@ def main():
         
         collate_fn = collate_gru
         model = BiGRUClassifier(vocab_size=tokenizer.vocab_size)
-        # Using a slightly higher learning rate for GRU compared to BERT
+        # use a slightly higher learning rate for GRU compared to BERT
         lr = 1e-3 if args.lr == 2e-5 else args.lr
 
     elif args.model == "bert":
         print("Preparing BERT Tokenizer...")
         bert_prep = BERTPrep(max_length=128)
         
-        # Mapping function for BERT
         def tokenize_bert(examples):
-            # Batched encode will return input_ids and attention_mask
+            # batched encode will return input_ids and attention_mask
             encodings = bert_prep.encode(examples['comment_text'])
             return {
                 "input_ids": encodings['input_ids'].tolist(),
@@ -112,6 +109,11 @@ def main():
     torch.save(trained_model.state_dict(), save_path)
     print(f"Model saved to {save_path}")
 
+    # save GRU vocab so inference.py can load it without rebuilding
+    if args.model == "gru":
+        tokenizer.save("gru_vocab.pkl")
+        print("GRU vocabulary saved to gru_vocab.pkl")
+
     # 7. Final Test Evaluation
     print("\n--- Final Test Set Evaluation ---")
     test_loader = DataLoader(test_ds, batch_size=args.batch_size, shuffle=False, collate_fn=collate_fn)
@@ -120,11 +122,11 @@ def main():
     print(f"Test Loss: {test_loss:.4f} | Test Macro F1: {test_f1:.4f}")
     print(f"Test Per-Class F1: {[round(x, 4) for x in test_per_class]}")
     
-    # Save results to a file for comparison
+    # save results to a file for comparison
     results = {
         "model": args.model,
-        "test_macro_f1": float(test_f1),  # Convert to standard float
-        "test_per_class_f1": [float(x) for x in test_per_class]  # Convert list to floats
+        "test_macro_f1": float(test_f1),  # convert to standard float
+        "test_per_class_f1": [float(x) for x in test_per_class]  # convert list to floats
     }
     with open(f"{args.model}_results.json", "w") as f:
         import json
