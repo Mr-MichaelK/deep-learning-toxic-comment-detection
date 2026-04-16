@@ -6,20 +6,15 @@ class BERTClassifier(nn.Module):
     """
     BERT architecture for multi-label text classification.
     Input -> BERT-base -> Pooler Output -> Dropout -> Linear (6 units)
-
-    Uses BertConfig.from_pretrained to download ONLY the 570-byte config file,
-    then initializes with random weights. Model weights come from bert_model.pt.
-    This avoids re-downloading the 440MB base model weights from HuggingFace.
     """
     def __init__(self, model_name: str = 'bert-base-uncased', num_classes: int = 6, dropout_rate: float = 0.3):
         super(BERTClassifier, self).__init__()
 
-        # download only config (570 bytes), not weights (440MB)
-        config = BertConfig.from_pretrained(model_name)
-        self.bert = BertModel(config)
+        print(f"Loading PRE-TRAINED weights for {model_name}...")
+        self.bert = BertModel.from_pretrained(model_name)
 
         self.dropout = nn.Dropout(dropout_rate)
-        self.fc = nn.Linear(config.hidden_size, num_classes)
+        self.fc = nn.Linear(self.bert.config.hidden_size, num_classes)
 
     def forward(self, input_ids: torch.Tensor, attention_mask: torch.Tensor) -> torch.Tensor:
         """
